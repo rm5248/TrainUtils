@@ -348,6 +348,23 @@ struct lcc_can_frame {
  */
 int lcc_node_id_to_dotted_format(uint64_t node_id, char* buffer, int buffer_len);
 
+/**
+ * Convert an Event ID to a human-readable dotted format, putting the result in 'buffer'
+ *
+ * @param event_id The event ID to convert
+ * @param buffer Must be at least 24 bytes long
+ * @param buffer_len How long the buffer is
+ */
+int lcc_event_id_to_dotted_format(uint64_t event_id, char* buffer, int buffer_len);
+
+/**
+ * Convert the given buffer that contains an event ID in the dotted format to an event ID
+ *
+ * @param buffer The buffer that contains the event ID
+ * @param event_id The resulting event ID
+ */
+int lcc_dotted_format_to_event_id(char* buffer, uint64_t* event_id);
+
 void lcc_set_log_function(simplelogger_log_function log_fn);
 
 /**

@@ -93,3 +93,14 @@ add_test( NAME cdi_control2 COMMAND lcc-test-cdi control2 )
 add_test( NAME control-set-cdi-context COMMAND lcc-test-cdi control-set-cdi-context )
 add_test( NAME control-xml-offset-0 COMMAND lcc-test-cdi control-xml-offset-0)
 add_test( NAME control-xml-offset-128 COMMAND lcc-test-cdi control-xml-offset-128)
+
+#
+# Test string parsing/conversion
+#
+add_executable(lcc-test-string test-string-conversion.c)
+target_link_libraries(lcc-test-string lcc)
+target_include_directories(lcc-test-string PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/..")
+
+add_test( NAME event_id_to_string COMMAND lcc-test-string convert-eventid-to-string )
+add_test( NAME string_to_eventid COMMAND lcc-test-string convert-string-to-eventid )
+add_test( NAME string_to_eventid2 COMMAND lcc-test-string convert-string-to-eventid2 )

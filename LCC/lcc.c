@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <errno.h>
 
 #include "lcc.h"
 #include "lcc-common-internal.h"
@@ -545,6 +546,67 @@ int lcc_node_id_to_dotted_format(uint64_t node_id, char* buffer, int buffer_len)
              (int)((node_id & 0x0000000000FFl) >> 0) & 0xFF);
 
     return LCC_OK;
+}
+
+int lcc_event_id_to_dotted_format(uint64_t event_id, char* buffer, int buffer_len){
+    if(buffer_len < 26){
+        return LCC_ERROR_BUFFER_SIZE_INCORRECT;
+    }
+
+    snprintf(buffer, buffer_len, "%02X.%02X.%02X.%02X.%02X.%02X.%02X.%02X",
+             (int)((event_id & 0xFF00000000000000l) >> 56) & 0xFF,
+             (int)((event_id & 0x00FF000000000000l) >> 48) & 0xFF,
+             (int)((event_id & 0x0000FF0000000000l) >> 40) & 0xFF,
+             (int)((event_id & 0x000000FF00000000l) >> 32) & 0xFF,
+             (int)((event_id & 0x00000000FF000000l) >> 24) & 0xFF,
+             (int)((event_id & 0x0000000000FF0000l) >> 16) & 0xFF,
+             (int)((event_id & 0x000000000000FF00l) >> 8) & 0xFF,
+             (int)((event_id & 0x00000000000000FFl) >> 0) & 0xFF);
+
+    return LCC_OK;
+}
+
+int lcc_dotted_format_to_event_id(char* buffer, uint64_t* event_id){
+	int buffer_len = buffer ? strlen(buffer) : 0;
+	uint8_t bytes[8];
+	char conversion_chars[3] = {0};
+	int base_idx = 0;
+
+	if(buffer_len < 23 || event_id == NULL){
+		return LCC_ERROR_INVALID_ARG;
+	}
+
+	*event_id = 0;
+
+	// note: sscanf takes up too much stack space, so we brute force this
+	// by doing two chars at a time
+	for(int x = 0; x <= 7; x++){
+		conversion_chars[0] = buffer[base_idx];
+		conversion_chars[1] = buffer[base_idx + 1];
+		if(x < 7 && (buffer[base_idx + 2] != '.')){
+			// this is not in dotted format
+			return LCC_ERROR_INVALID_ARG;
+		}
+
+		errno = 0;
+		bytes[x] = strtol(conversion_chars, NULL, 16);
+		if(errno){
+			return LCC_ERROR_INVALID_ARG;
+		}
+		base_idx += 3;
+	}
+
+	*event_id =
+		((uint64_t)(bytes[0] & 0xFF) << 56) |
+		((uint64_t)(bytes[1] & 0xFF) << 48) |
+		((uint64_t)(bytes[2] & 0xFF) << 40) |
+		((uint64_t)(bytes[3] & 0xFF) << 32) |
+		((bytes[4] & 0xFF) << 24) |
+		((bytes[5] & 0xFF) << 16) |
+		((bytes[6] & 0xFF) << 8) |
+		((bytes[7] & 0xFF) << 0);
+
+	return LCC_OK;
 }
 
 int lcc_context_current_state(struct lcc_context* ctx){
