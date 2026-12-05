@@ -19,7 +19,7 @@ struct lcc_remote_memory_context* lcc_remote_memory_new(struct lcc_context* ctx)
     static struct lcc_remote_memory_context mem_ctx;
     memset(&mem_ctx, 0, sizeof(mem_ctx));
     mem_ctx.parent = ctx;
-    ctx->memory_context = &mem_ctx;
+    ctx->remote_memory_context = &mem_ctx;
 
     return &mem_ctx;
 #else
